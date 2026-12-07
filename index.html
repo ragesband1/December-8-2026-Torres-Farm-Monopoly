@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torres Farm Monopoly</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:'Nunito',system-ui,sans-serif;background:#fff8e7;color:#1f2937}
+.display{font-family:'Lilita One',Impact,sans-serif;letter-spacing:.01em}
+.btn{background:#d4a23a;color:#1e2a78;font-weight:900;border-radius:10px;padding:8px 14px}
+.btn-navy{background:#1e2a78;color:#fff;font-weight:900;border-radius:10px;padding:8px 14px}
+.btn-del{background:#b91c1c;color:#fff;font-weight:900;border-radius:10px;padding:8px 14px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button{transition:transform .15s,opacity .2s}
+.ctl{background:rgba(255,255,255,.14);border-radius:8px;padding:4px 8px;font-size:14px}
+.tile{position:relative;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:4px;min-height:62px;display:flex;flex-direction:column;overflow:hidden}
+.tile.cur{box-shadow:0 0 0 3px #d4a23a}
+.tok{display:inline-flex;width:17px;height:17px;border-radius:9999px;color:#fff;font-size:9px;font-weight:900;align-items:center;justify-content:center;border:2px solid #fff;margin-right:-5px}
+.dice{font-size:64px;line-height:1}
+.shake{animation:shake .4s linear infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="sticky top-0 z-50 bg-[#1e2a78] text-white shadow-lg" style="padding-top:env(safe-area-inset-top,0px)">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <a href="#hero" class="display text-xl text-[#d4a23a]">Torres Farm</a>
+    <div class="hidden md:flex gap-6 font-bold text-sm">
+      <a href="#hero" class="hover:text-[#d4a23a]">Home</a>
+      <a href="#setup" class="hover:text-[#d4a23a]">Setup</a>
+      <a href="#board" class="hover:text-[#d4a23a]">Board</a>
+      <a href="#carousel" class="hover:text-[#d4a23a]">Pasyalan</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="clock" class="font-mono text-xs bg-white/10 rounded px-2 py-1 whitespace-nowrap">--</span>
+      <button class="ctl" data-act="sfx" id="bSfx" title="Sound effects">🔊</button>
+      <button class="ctl" data-act="music" id="bMusic" title="Musika">🎵</button>
+      <button class="ctl" data-act="voice" id="bVoice" title="AI voice">🗣️</button>
+      <button class="ctl md:hidden" data-act="menu" title="Menu">☰</button>
+    </div>
+  </div>
+  <div id="mMenu" class="hidden md:hidden border-t border-white/20 px-4 py-3 flex flex-col gap-2 font-bold text-sm">
+    <a href="#setup">Setup</a><a href="#board">Board</a><a href="#carousel">Pasyalan</a>
+  </div>
+</nav>
+
+<header id="hero" class="bg-[#1e2a78] text-white">
+  <div class="max-w-6xl mx-auto px-4 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+    <div>
+      <p class="text-[#d4a23a] font-bold">Torres Farm · Naic, Cavite</p>
+      <h1 class="display text-4xl md:text-6xl leading-tight mt-3">Bilhin ang 46 pasyalan. Sino ang pinakamayaman?</h1>
+      <p class="mt-5 text-white/80 text-lg max-w-xl">Monopoly kung saan bawat attraction ay property. Magtayo ng bahay at hotel, iwasang ma-bankrupt, at manalo sa pinakamaraming pera at ari-arian.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#board" class="btn">Simulan ang laro</a>
+        <a href="#carousel" class="border-2 border-white/30 rounded-[10px] px-4 py-2 font-bold">Tingnan ang 46</a>
+      </div>
+    </div>
+    <div class="bg-white/10 rounded-2xl p-6 space-y-3 text-white/90">
+      <p><b class="text-[#d4a23a]">Simula:</b> ₱15,000 cash bawat player.</p>
+      <p><b class="text-[#d4a23a]">GO:</b> ₱2,000 sa bawat dumaan o lumapag sa GO.</p>
+      <p><b class="text-[#d4a23a]">Bili:</b> Bilhin ang pasyalan na napuntahan mo kung sapat ang pera.</p>
+      <p><b class="text-[#d4a23a]">Bahay at hotel:</b> Hanggang 4 na bahay, at ang ika-5 ay hotel.</p>
+      <p><b class="text-[#d4a23a]">Renta:</b> Magbayad kapag napunta sa pasyalan ng iba. Kapag kulang, ibebenta muna ang bahay.</p>
+      <p><b class="text-[#d4a23a]">Bankrupt:</b> Kapag kulang pa rin, talo ka at babalik sa bangko ang ari-arian mo.</p>
+      <p><b class="text-[#d4a23a]">Panalo:</b> Pinakamataas na net worth (cash + ari-arian) kapag natapos ang laro.</p>
+    </div>
+  </div>
+</header>
+
+<section id="setup" class="max-w-6xl mx-auto px-4 pt-12">
+  <div class="bg-white rounded-2xl shadow-lg p-5 md:p-6 grid md:grid-cols-4 gap-4 items-end border-t-4 border-[#d4a23a]">
+    <label class="text-sm font-bold text-[#1e2a78]">Pangalan mo
+      <input id="nameIn" maxlength="14" value="Ikaw" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 font-normal">
+    </label>
+    <label class="text-sm font-bold text-[#1e2a78]">Bot (CPU) na kalaban
+      <select id="cpuSel" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 font-normal">
+        <option value="1">1 bot</option><option value="2" selected>2 bot</option><option value="3">3 bot</option>
+      </select>
+    </label>
+    <label class="text-sm font-bold text-[#1e2a78]">AI voice
+      <select id="voiceSel" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 font-normal"></select>
+    </label>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn-navy" data-act="new">Bagong laro</button>
+      <button class="btn-del" data-act="del">Burahin ang save</button>
+    </div>
+  </div>
+  <p id="saveInfo" class="text-sm text-slate-600 mt-3"></p>
+</section>
+
+<section id="board" class="max-w-6xl mx-auto px-4 pt-12">
+  <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+    <h2 class="display text-3xl text-[#1e2a78]">Ang Board</h2>
+    <p class="text-sm text-slate-600">46 tile · Mag-scroll sa gilid kapag maliit ang screen</p>
+  </div>
+  <div class="overflow-x-auto pb-4">
+    <div id="grid" class="grid gap-1.5 bg-[#1e2a78] p-2 rounded-2xl min-w-[840px]" style="grid-template-columns:repeat(13,minmax(0,1fr))">
+      <div id="center" class="bg-[#2f7d4f] rounded-xl text-white p-5 flex flex-col gap-4" style="grid-column:2/13;grid-row:2/12"></div>
+    </div>
+  </div>
+</section>
+
+<section id="carousel" class="max-w-6xl mx-auto px-4 py-12">
+  <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+    <h2 class="display text-3xl text-[#1e2a78]">Ang 46 Pasyalan</h2>
+    <span id="carCount" class="font-bold text-slate-600">1 / 46</span>
+  </div>
+  <div id="carWrap" class="relative overflow-hidden rounded-2xl shadow-lg bg-white">
+    <div id="track" class="flex transition-transform duration-500 ease-out"></div>
+    <button class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#1e2a78] text-white text-xl" data-act="cprev" title="Nauna">‹</button>
+    <button class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#1e2a78] text-white text-xl" data-act="cnext" title="Susunod">›</button>
+  </div>
+</section>
+
+<footer class="text-center text-sm text-slate-500 py-8">Torres Farm Monopoly · Naka-save ang progreso sa browser mo</footer>
+
+<script>
+const KEY='tfm_monopoly_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DATA="Windmill|Netherlands|E;Arc de Triomphe|France|E;Moai Statue|Chile|M;Eiffel Tower|France|E;Bahay Kubo|Philippines|A;Legoland|Malaysia|A;Old Greece Temple|Greece|E;Urban Lights (LACMA)|USA|M;7 Magic Mountains|USA|M;Sydney Opera House|Australia|A;Torii Gate|Japan|A;Heinzel's Wintermärchen|Germany|E;Hawaii|USA|M;Umayyad Palace|Jordan|W;Christmas Village|Czech Republic|E;Dubai Villa|UAE|W;Aladdin's Castle|Fiction|F;Sultan Palace|Turkey|W;Bethesda Fountain|USA|M;Statue of Liberty|USA|M;Pyramid & Sphinx|Egypt|W;Santorini|Greece|E;Great Wall|China|A;Cottage of Seven Dwarfs|Fiction|F;Cinderella's Castle|Hong Kong|A;Merlion|Singapore|A;Leaning Tower of Pisa|Italy|E;Garden of Morning Calm|Korea|A;Cabin House|Germany|E;Candy House|Germany|E;Gingerbread House|Germany|E;Victorian House|USA|M;Igloo|Canada|M;Big Ben|London|E;Bethlehem|Israel|W;Old San Juan|Puerto Rico|M;Chichén Itzá|Mexico|M;Stonehenge|England|E;Country House|USA|M;Modern Farm House|USA|M;Burj Khalifa|UAE|W;White House|USA|M;Le Louvre|France|E;Way of the Cross|Jerusalem|W;Golden Bridge|Vietnam|A;Rio de Janeiro|Brazil|M";
+const GROUPS={E:['Europa',3000,'#2563eb'],A:['Asya at Pasipiko',2400,'#dc2626'],M:['Amerika',2600,'#16a34a'],W:['Gitnang Silangan at Africa',2000,'#ea580c'],F:['Fiction',1600,'#9333ea']};
+const COLS=['#ef4444','#3b82f6','#eab308','#a855f7'],DICE='⚀⚁⚂⚃⚄⚅',MULT=[1,2.5,4,6,8,10];
+const P=DATA.split(';').map((s,i)=>{const[n,c,g]=s.split('|'),price=GROUPS[g][1]+(i%4)*200;return{i,n,c,g,price,hc:Math.round(price/2)}});
+const rent=(p,h)=>Math.round(p.price*.06*MULT[h]);
+const xy=i=>i<13?[i+1,1]:i<23?[13,i-11]:i<36?[36-i,12]:[1,47-i];
+const fresh=()=>({started:false,over:false,ph:'roll',turn:0,tn:0,d:[1,1],players:[],props:P.map(()=>({o:-1,h:0})),log:[]});
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=load()||fresh(),sfxOn=true,musicOn=false,voiceOn=true,AC,voices=[],busy=false,gen=0,tmr,ci=0,hov=false,mi=0;
+
+/* ---------- audio: sound effects, music, AI voice ---------- */
+const ctx=()=>(AC=AC||new(window.AudioContext||window.webkitAudioContext)(),AC.state==='suspended'&&AC.resume(),AC);
+function tone(f,d,type,v,t=0){const c=ctx(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d)}
+const FX={roll:()=>[0,1,2,3].forEach(i=>tone(180+i*60,.06,'square',.03,i*.07)),buy:()=>{tone(660,.12,'sine',.08);tone(990,.22,'sine',.08,.12)},rent:()=>{tone(330,.15,'sawtooth',.04);tone(220,.25,'sawtooth',.04,.15)},build:()=>{tone(440,.08,'square',.05);tone(660,.14,'square',.05,.09)},bk:()=>{tone(400,.3,'sawtooth',.05);tone(200,.6,'sawtooth',.05,.3)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.15)),step:()=>tone(520,.04,'sine',.03)};
+const sfx=k=>{if(sfxOn)try{FX[k]()}catch(e){}};
+const NOTES=[262,330,392,494,392,330,294,330];
+setInterval(()=>{if(!musicOn)return;try{tone(NOTES[mi%8]*(mi%4?1:.5),.45,'triangle',.02)}catch(e){}mi++},500);
+function loadVoices(){if(!('speechSynthesis' in window))return;voices=speechSynthesis.getVoices();const s=$('voiceSel');s.innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Walang voice sa device mo</option>';const f=voices.findIndex(v=>/^fil/i.test(v.lang)),e=voices.findIndex(v=>/^en/i.test(v.lang));s.value=f>=0?f:Math.max(e,0)}
+function say(t){if(!voiceOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voices[+$('voiceSel').value]||null;u.rate=1.05;speechSynthesis.speak(u)}
+
+/* ---------- game helpers ---------- */
+const cp=()=>S.players[S.turn];
+function note(m,sp){S.log.unshift(`[${new Date().toLocaleTimeString('en-GB')}] ${m}`);S.log.length=Math.min(S.log.length,40);if(sp)say(m)}
+const owned=pi=>P.filter(x=>S.props[x.i].o===pi).map(x=>x.i);
+const netWorth=pi=>S.players[pi].cash+owned(pi).reduce((s,j)=>s+P[j].price+S.props[j].h*P[j].hc,0);
+const ranking=()=>S.players.map((_,i)=>({i,w:netWorth(i)})).sort((a,b)=>b.w-a.w);
+const canBuy=()=>{const p=cp();return!!p&&S.props[p.pos].o<0&&p.cash>=P[p.pos].price};
+const canBuild=()=>{const p=cp();return!!p&&S.props[p.pos].o===S.turn&&S.props[p.pos].h<5&&p.cash>=P[p.pos].hc};
+
+function buy(){if(!canBuy())return;const p=cp(),i=p.pos;p.cash-=P[i].price;S.props[i].o=S.turn;note(`${p.n} binili ang ${P[i].n} sa ${fmt(P[i].price)}`,!p.cpu);sfx('buy');render()}
+function build(){if(!canBuild())return;const p=cp(),i=p.pos,st=S.props[i];p.cash-=P[i].hc;st.h++;note(`${p.n} ${st.h===5?'nagtayo ng hotel':'nagtayo ng bahay #'+st.h} sa ${P[i].n}`,!p.cpu);sfx('build');render()}
+
+function pay(pi,amt,ti){
+  const p=S.players[pi],t=S.players[ti];
+  if(p.cash<amt)owned(pi).forEach(j=>{while(p.cash<amt&&S.props[j].h>0){S.props[j].h--;p.cash+=P[j].hc/2}});
+  if(p.cash>=amt){p.cash-=amt;t.cash+=amt;note(`${p.n} nagbayad ng ${fmt(amt)} kay ${t.n}`,pi===0);sfx('rent');return}
+  const lost=owned(pi);t.cash+=p.cash;p.cash=0;p.bk=true;
+  lost.forEach(j=>{S.props[j].o=-1;S.props[j].h=0});
+  note(`${p.n} BANKRUPT! Ibinalik sa bangko ang ${lost.length} ari-arian.`,true);sfx('bk');
+}
+function landed(p){
+  const pi=S.players.indexOf(p),i=p.pos,st=S.props[i],pr=P[i];
+  if(st.o<0)return note(`${p.n} napunta sa ${pr.n} (${pr.c}). Pwede pang bilhin.`);
+  if(st.o===pi)return note(`${p.n} nasa sarili niyang ${pr.n}.`);
+  const amt=rent(pr,st.h);note(`${p.n} napunta sa ${pr.n}. Renta: ${fmt(amt)}`);pay(pi,amt,st.o);
+}
+function cpuAct(){const p=cp(),pr=P[p.pos];if(canBuy()&&p.cash-pr.price>=3000&&Math.random()<.7)buy();else if(canBuild()&&p.cash-pr.hc>=5000&&Math.random()<.4)build()}
+
+async function takeTurn(){
+  const g=gen,p=cp();busy=true;render();sfx('roll');
+  await sleep(800);if(g!==gen)return;
+  S.d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+  const n=S.d[0]+S.d[1];note(`${p.n} nag-roll: ${S.d[0]} + ${S.d[1]} = ${n}`);
+  for(let s=0;s<n;s++){
+    p.pos=(p.pos+1)%46;
+    if(!p.pos){p.cash+=2000;note(`${p.n} dumaan sa GO: +${fmt(2000)}`)}
+    sfx('step');render();await sleep(170);if(g!==gen)return;
+  }
+  landed(p);
+  if(p.cpu||p.bk){await sleep(700);if(g!==gen)return;if(!p.bk)cpuAct();await sleep(500);if(g!==gen)return;endTurn()}
+  else{S.ph='act';busy=false;render()}
+}
+function endTurn(){
+  if(S.over)return;
+  S.tn++;
+  if(S.players.filter(p=>!p.bk).length<2||S.tn>=400)return finish();
+  let t=S.turn;do{t=(t+1)%S.players.length}while(S.players[t].bk);
+  S.turn=t;S.ph='roll';busy=false;render();
+  if(S.players[t].cpu)tmr=setTimeout(takeTurn,700);else say('Ikaw na ang turn');
+}
+function finish(){gen++;clearTimeout(tmr);S.over=true;busy=false;S.ph='act';const r=ranking()[0];note(`Tapos ang laro! Panalo si ${S.players[r.i].n} na may ${fmt(r.w)} na net worth.`,true);sfx('win');render()}
+function newGame(){
+  gen++;clearTimeout(tmr);
+  const n=+$('cpuSel').value,nm=($('nameIn').value.trim()||'Ikaw').slice(0,14);
+  S=fresh();S.started=true;
+  S.players=[...Array(n+1)].map((_,k)=>({n:k?`Bot ${k}`:nm,cpu:k>0,cash:15000,pos:0,bk:false,c:COLS[k]}));
+  busy=false;note('Nagsimula ang laro. Ikaw ang unang player.',true);render();
+}
+function delGame(){gen++;clearTimeout(tmr);try{localStorage.removeItem(KEY)}catch(e){}S=fresh();busy=false;render(false)}
+function arm(b,fn){
+  if(b.dataset.arm){clearTimeout(+b.dataset.arm);b.textContent=b.dataset.t;b.dataset.arm='';return fn()}
+  b.dataset.t=b.textContent;b.textContent='Pindutin ulit para kumpirmahin';
+  b.dataset.arm=setTimeout(()=>{b.textContent=b.dataset.t;b.dataset.arm=''},3000);
+}
+function car(d){ci=(ci+d+46)%46;$('track').style.transform=`translateX(-${ci*100}%)`;$('carCount').textContent=`${ci+1} / 46`}
+
+/* ---------- rendering ---------- */
+function renderBoard(){
+  const g=$('grid'),turn=cp()||{pos:-1};
+  g.querySelectorAll('.tile').forEach(t=>t.remove());
+  P.forEach((pr,i)=>{
+    const[x,y]=xy(i),st=S.props[i],o=st.o>=0?S.players[st.o]:null,gr=GROUPS[pr.g],d=document.createElement('div');
+    d.className='tile'+(turn.pos===i?' cur':'');
+    d.style.cssText=`grid-column:${x};grid-row:${y};border-top:5px solid ${gr[2]}${o?';background:'+o.c+'1f':''}`;
+    d.innerHTML=`<div class="flex justify-between items-center text-[9px] font-black text-slate-500"><span>${i+1}</span>${o?`<span class="w-2.5 h-2.5 rounded-full" style="background:${o.c}"></span>`:''}</div><div class="font-black text-[10px] leading-tight text-[#1e2a78]">${esc(pr.n)}</div><div class="text-[9px] text-slate-500">${esc(pr.c)}</div><div class="mt-auto flex justify-between text-[9px] font-bold"><span>${fmt(pr.price)}</span><span>${st.h===5?'🏨':'🏠'.repeat(st.h)}</span></div><div class="flex mt-1">${S.players.map(p=>p.pos===i&&!p.bk?`<span class="tok" style="background:${p.c}">${esc(p.n[0])}</span>`:'').join('')}</div>`;
+    g.appendChild(d);
+  });
+}
+function renderCenter(){
+  const c=$('center');
+  if(!S.started){c.innerHTML='<p class="m-auto text-center text-lg">Pindutin ang <b>Bagong laro</b> sa itaas para magsimula.</p>';return}
+  const p=cp(),me=!p.cpu&&!S.over&&!busy,rk=ranking(),roll=me&&S.ph==='roll',act=me&&S.ph==='act';
+  c.innerHTML=`
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><p class="text-sm opacity-80">Turn ng</p><p class="display text-3xl">${esc(p.n)}${p.bk?' · bankrupt':''}</p><p class="text-xs opacity-70">Turn #${S.tn+1}</p></div>
+      <div class="dice ${busy?'shake':''}">${DICE[S.d[0]-1]}${DICE[S.d[1]-1]}</div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn" data-act="roll" ${roll?'':'disabled'}>Ihagis ang dice</button>
+      <button class="btn" data-act="buy" ${act&&canBuy()?'':'disabled'}>Bilhin ang pasyalan</button>
+      <button class="btn" data-act="build" ${act&&canBuild()?'':'disabled'}>Magtayo ng bahay</button>
+      <button class="btn" data-act="end" ${act?'':'disabled'}>Susunod na turn</button>
+      <button class="btn-del" data-act="endgame" ${S.over?'disabled':''}>Tapusin ang laro</button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">${S.players.map((q,i)=>`<div class="rounded-xl p-3 bg-white/10 ${i===S.turn&&!S.over?'ring-2 ring-[#d4a23a]':''} ${q.bk?'opacity-50':''}"><p class="font-black flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${q.c}"></span>${esc(q.n)}</p><p>${fmt(q.cash)}</p><p class="text-xs opacity-80">Net ${fmt(netWorth(i))} · ${owned(i).length} ari-arian${q.bk?' · BANKRUPT':''}</p></div>`).join('')}</div>
+    ${S.over?`<div class="bg-[#d4a23a] text-[#1e2a78] rounded-xl p-4"><p class="display text-2xl">Panalo: ${esc(S.players[rk[0].i].n)}!</p><p class="text-sm font-bold">${rk.map((r,k)=>`${k+1}. ${esc(S.players[r.i].n)} · ${fmt(r.w)}`).join(' | ')}</p></div>`:''}
+    <div class="bg-black/25 rounded-xl p-3 text-xs font-mono h-32 overflow-y-auto">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
+}
+function renderSetup(){
+  $('saveInfo').textContent=!S.started?'Wala pang naka-save na laro.':S.over?'Tapos na ang laro. Naka-save pa rin ang resulta sa browser mo.':`Naka-save sa browser mo: Turn #${S.tn+1}, turn ng ${cp().n}. Mananatili kahit i-refresh.`;
+  $('bSfx').style.opacity=sfxOn?1:.45;$('bMusic').style.opacity=musicOn?1:.45;$('bVoice').style.opacity=voiceOn?1:.45;
+}
+function render(s=true){renderBoard();renderCenter();renderSetup();if(s)save()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;try{ctx()}catch(x){}
+  if(a==='new')return S.started&&!S.over?arm(b,newGame):newGame();
+  if(a==='del')return arm(b,delGame);
+  if(a==='sfx'){sfxOn=!sfxOn;return renderSetup()}
+  if(a==='music'){musicOn=!musicOn;return renderSetup()}
+  if(a==='voice'){voiceOn=!voiceOn;return renderSetup()}
+  if(a==='menu')return $('mMenu').classList.toggle('hidden');
+  if(a==='cprev')return car(-1);
+  if(a==='cnext')return car(1);
+  if(!S.started)return;
+  if(a==='endgame')return S.over?0:finish();
+  if(S.over||busy||cp().cpu)return;
+  if(a==='roll'&&S.ph==='roll')return takeTurn();
+  if(S.ph!=='act')return;
+  if(a==='buy')return buy();
+  if(a==='build')return build();
+  if(a==='end')return endTurn();
+});
+
+/* ---------- init ---------- */
+$('track').innerHTML=P.map(pr=>{const g=GROUPS[pr.g];return`<div class="w-full shrink-0 p-6 md:p-10 grid md:grid-cols-2 gap-6 items-center" style="border-left:12px solid ${g[2]}"><div><p class="font-bold text-slate-500">Tile #${pr.i+1} · ${g[0]}</p><h3 class="display text-4xl md:text-5xl text-[#1e2a78] mt-2">${esc(pr.n)}</h3><p class="text-lg mt-2">${esc(pr.c)}</p></div><div class="grid grid-cols-2 gap-3">${[['Presyo',fmt(pr.price)],['Renta',fmt(rent(pr,0))],['Presyo ng bahay',fmt(pr.hc)],['Renta ng hotel',fmt(rent(pr,5))]].map(([k,v])=>`<div class="bg-slate-50 rounded-xl p-4"><p class="text-sm text-slate-500">${k}</p><p class="font-black text-xl">${v}</p></div>`).join('')}</div></div>`}).join('');
+$('carWrap').onmouseenter=()=>hov=true;
+$('carWrap').onmouseleave=()=>hov=false;
+setInterval(()=>{if(!hov)car(1)},6000);
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+const tick=()=>$('clock').textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+tick();setInterval(tick,1000);
+render(false);
+if(S.started&&!S.over&&cp().cpu)tmr=setTimeout(takeTurn,800);
+</script>
+</body>
+</html>
